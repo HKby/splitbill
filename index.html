@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>朋友分账计算器 - 多轮分账</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* 轮次管理区域 */
+        .rounds-section {
+            margin-bottom: 30px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .rounds-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .rounds-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .round-tab {
+            background: #e9ecef;
+            color: #495057;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .round-tab:hover {
+            background: #dee2e6;
+        }
+
+        .round-tab.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .round-tab .remove-round {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .round-tab:hover .remove-round {
+            display: block;
+        }
+
+        /* 当前轮次输入区域 */
+        .current-round {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #4facfe;
+        }
+
+        .round-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .round-info input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .round-info input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        /* 参与者选择区域 */
+        .participants-section {
+            margin-bottom: 20px;
+        }
+
+        .all-participants {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .participant-tag {
+            background: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+            border: 2px solid transparent;
+        }
+
+        .participant-tag.selected {
+            background: #4facfe;
+            color: white;
+        }
+
+        .participant-tag.new {
+            background: #28a745;
+            color: white;
+        }
+
+        .add-participant {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .add-participant input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        /* 支付信息输入区域 */
+        .payment-inputs {
+            margin-top: 15px;
+        }
+
+        .person-input {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .person-input .name-display {
+            flex: 2;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .person-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .person-input input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8a80 100%);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+            margin: 5px;
+        }
+
+        /* 结果显示区域 */
+        .results-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .results-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .results-tab {
+            background: #e9ecef;
+            color: #495057;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .results-tab.active {
+            background: #4facfe;
+            color: white;
+        }
+
+        .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .bill-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #28a745;
+        }
+
+        .bill-header {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .payment-item {
+            margin: 5px 0;
+            padding: 8px;
+            background: #e8f5e8;
+            border-radius: 5px;
+        }
+
+        .no-payments {
+            color: #28a745;
+            font-style: italic;
+        }
+
+        .total-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 3px solid #4facfe;
+        }
+
+        .info-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .info-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .round-summary {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #17a2b8;
+        }
+
+        .round-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .round-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .person-input {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .rounds-tabs, .all-participants {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧾 朋友分账计算器</h1>
+            <p>支持多轮分账，轻松计算每个人应该支付多少钱</p>
+        </div>
+        
+        <div class="content">
+            <!-- 轮次管理区域 -->
+            <div class="rounds-section">
+                <div class="rounds-header">
+                    <h2>🎯 轮次管理</h2>
+                    <button class="btn btn-small" onclick="addRound()">➕ 添加新轮次</button>
+                </div>
+                
+                <div class="rounds-tabs" id="rounds-tabs">
+                    <!-- 动态生成的轮次标签 -->
+                </div>
+                
+                <div class="current-round" id="current-round">
+                    <div class="round-info">
+                        <input type="text" id="round-name" placeholder="轮次名称 (例如：晚餐、KTV、夜宵)" value="">
+                        <input type="text" id="round-description" placeholder="描述 (可选)" value="">
+                    </div>
+                    
+                    <div class="participants-section">
+                        <h4>👥 选择参与者</h4>
+                        <div class="all-participants" id="all-participants">
+                            <!-- 动态生成的参与者选择标签 -->
+                        </div>
+                        
+                        <div class="add-participant">
+                            <input type="text" id="new-participant-name" placeholder="添加新参与者姓名">
+                            <button class="btn btn-small btn-success" onclick="addParticipant()">添加</button>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-inputs" id="payment-inputs">
+                        <h4>💰 输入支付信息</h4>
+                        <!-- 动态生成的支付输入框 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button class="btn btn-success" onclick="calculateAllRounds()">🧮 计算所有轮次分账</button>
+                <button class="btn btn-danger" onclick="clearAll()">🗑️ 清空重新开始</button>
+            </div>
+            
+            <div id="results" class="results-section hidden">
+                <div class="results-tabs">
+                    <button class="results-tab active" onclick="showResultsTab('summary')" id="tab-summary">📊 净结算</button>
+                    <button class="results-tab" onclick="showResultsTab('detailed')" id="tab-detailed">🔍 详细结算</button>
+                    <button class="results-tab" onclick="showResultsTab('rounds')" id="tab-rounds">🎯 分轮详情</button>
+                    <button class="results-tab" onclick="showResultsTab('individuals')" id="tab-individuals">👤 个人账单</button>
+                </div>
+                
+                <!-- 净结算视图 -->
+                <div id="results-summary">
+                    <div class="summary">
+                        <div class="total-info">
+                            <div class="info-card">
+                                <div class="info-number" id="total-amount">¥0</div>
+                                <div class="info-label">总金额</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-number" id="total-rounds">0</div>
+                                <div class="info-label">总轮次</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-number" id="total-participants">0</div>
+                                <div class="info-label">参与人数</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-number" id="netted-transactions">0</div>
+                                <div class="info-label">净转账数</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3>💰 净结算结果（抵消后的最终转账）</h3>
+                    <div id="netted-bills">
+                        <!-- 动态生成的净结算账单 -->
+                    </div>
+                </div>
+                
+                <!-- 详细结算视图 -->
+                <div id="results-detailed" class="hidden">
+                    <div class="summary">
+                        <div class="total-info">
+                            <div class="info-card">
+                                <div class="info-number" id="detailed-transactions">0</div>
+                                <div class="info-label">详细转账数</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3>💳 详细结算（未抵消前）</h3>
+                    <div id="detailed-bills">
+                        <!-- 动态生成的详细账单 -->
+                    </div>
+                </div>
+                
+                <!-- 分轮详情视图 -->
+                <div id="results-rounds" class="hidden">
+                    <div id="rounds-details">
+                        <!-- 动态生成的轮次详情 -->
+                    </div>
+                </div>
+                
+                <!-- 个人账单视图 -->
+                <div id="results-individuals" class="hidden">
+                    <div id="individual-details">
+                        <!-- 动态生成的个人详细账单 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局数据
+        let allParticipants = new Set(); // 所有可能的参与者
+        let rounds = []; // 所有轮次数据
+        let currentRoundIndex = 0; // 当前编辑的轮次索引
+        let roundCounter = 0; // 轮次计数器
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            addRound(); // 添加第一个轮次
+        });
+
+        // 添加新轮次
+        function addRound() {
+            roundCounter++;
+            const newRound = {
+                id: roundCounter,
+                name: `轮次 ${roundCounter}`,
+                description: '',
+                participants: [],
+                payments: {}
+            };
+            
+            rounds.push(newRound);
+            currentRoundIndex = rounds.length - 1;
+            
+            updateRoundsTabs();
+            switchToRound(currentRoundIndex);
+        }
+
+        // 删除轮次
+        function removeRound(index) {
+            if (rounds.length <= 1) {
+                alert('至少需要保留一个轮次！');
+                return;
+            }
+            
+            if (confirm('确定要删除这个轮次吗？')) {
+                rounds.splice(index, 1);
+                
+                // 调整当前轮次索引
+                if (currentRoundIndex >= rounds.length) {
+                    currentRoundIndex = rounds.length - 1;
+                } else if (currentRoundIndex > index) {
+                    currentRoundIndex--;
+                }
+                
+                updateRoundsTabs();
+                switchToRound(currentRoundIndex);
+            }
+        }
+
+        // 更新轮次标签
+        function updateRoundsTabs() {
+            const container = document.getElementById('rounds-tabs');
+            container.innerHTML = '';
+            
+            rounds.forEach((round, index) => {
+                const tab = document.createElement('button');
+                tab.className = `round-tab ${index === currentRoundIndex ? 'active' : ''}`;
+                tab.onclick = () => switchToRound(index);
+                
+                tab.innerHTML = `
+                    ${round.name}
+                    ${rounds.length > 1 ? `<button class="remove-round" onclick="event.stopPropagation(); removeRound(${index})">×</button>` : ''}
+                `;
+                
+                container.appendChild(tab);
+            });
+        }
+
+        // 切换到指定轮次
+        function switchToRound(index) {
+            // 保存当前轮次的数据
+            saveCurrentRound();
+            
+            // 切换到新轮次
+            currentRoundIndex = index;
+            loadCurrentRound();
+            updateRoundsTabs();
+        }
+
+        // 保存当前轮次数据
+        function saveCurrentRound() {
+            if (rounds.length === 0) return;
+            
+            const current = rounds[currentRoundIndex];
+            current.name = document.getElementById('round-name').value || `轮次 ${current.id}`;
+            current.description = document.getElementById('round-description').value || '';
+            
+            // 保存支付数据
+            current.payments = {};
+            current.participants.forEach(participant => {
+                const amountInput = document.getElementById(`amount-${participant}`);
+                if (amountInput) {
+                    const amount = parseFloat(amountInput.value) || 0;
+                    current.payments[participant] = amount;
+                }
+            });
+        }
+
+        // 加载当前轮次数据
+        function loadCurrentRound() {
+            const current = rounds[currentRoundIndex];
+            
+            document.getElementById('round-name').value = current.name;
+            document.getElementById('round-description').value = current.description;
+            
+            updateParticipantsDisplay();
+            updatePaymentInputs();
+        }
+
+        // 添加参与者
+        function addParticipant() {
+            const nameInput = document.getElementById('new-participant-name');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('请输入参与者姓名！');
+                return;
+            }
+            
+            if (allParticipants.has(name)) {
+                // 如果已存在，直接添加到当前轮次
+                if (!rounds[currentRoundIndex].participants.includes(name)) {
+                    rounds[currentRoundIndex].participants.push(name);
+                }
+            } else {
+                // 新参与者
+                allParticipants.add(name);
+                rounds[currentRoundIndex].participants.push(name);
+            }
+            
+            nameInput.value = '';
+            updateParticipantsDisplay();
+            updatePaymentInputs();
+        }
+
+        // 切换参与者选择状态
+        function toggleParticipant(name) {
+            const current = rounds[currentRoundIndex];
+            const index = current.participants.indexOf(name);
+            
+            if (index > -1) {
+                current.participants.splice(index, 1);
+            } else {
+                current.participants.push(name);
+            }
+            
+            updateParticipantsDisplay();
+            updatePaymentInputs();
+        }
+
+        // 更新参与者显示
+        function updateParticipantsDisplay() {
+            const container = document.getElementById('all-participants');
+            container.innerHTML = '';
+            
+            const current = rounds[currentRoundIndex];
+            
+            allParticipants.forEach(participant => {
+                const tag = document.createElement('div');
+                tag.className = `participant-tag ${current.participants.includes(participant) ? 'selected' : ''}`;
+                tag.textContent = participant;
+                tag.onclick = () => toggleParticipant(participant);
+                container.appendChild(tag);
+            });
+        }
+
+        // 更新支付输入框
+        function updatePaymentInputs() {
+            const container = document.getElementById('payment-inputs');
+            const current = rounds[currentRoundIndex];
+            
+            // 清空现有内容，保留标题
+            container.innerHTML = '<h4>💰 输入支付信息</h4>';
+            
+            if (current.participants.length === 0) {
+                container.innerHTML += '<p style="color: #6c757d; font-style: italic;">请先选择参与者</p>';
+                return;
+            }
+            
+            current.participants.forEach(participant => {
+                const div = document.createElement('div');
+                div.className = 'person-input';
+                
+                div.innerHTML = `
+                    <div class="name-display">👤 ${participant}</div>
+                    <input type="number" 
+                           id="amount-${participant}" 
+                           placeholder="支付金额" 
+                           min="0" 
+                           step="0.01" 
+                           value="${current.payments[participant] || ''}"
+                           required>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        // 计算单个轮次的分账
+        function calculateRoundSplit(round) {
+            const participants = round.participants;
+            const payments = round.payments;
+            
+            if (participants.length < 2) {
+                return null;
+            }
+            
+            const totalAmount = participants.reduce((sum, name) => {
+                return sum + (payments[name] || 0);
+            }, 0);
+            
+            if (totalAmount <= 0) {
+                return null;
+            }
+            
+            const averagePerPerson = totalAmount / participants.length;
+            
+            // 计算每个人的余额
+            const balances = participants.map(name => ({
+                name,
+                amount: payments[name] || 0,
+                balance: (payments[name] || 0) - averagePerPerson
+            }));
+            
+            // 分离债权人和债务人
+            const creditors = balances.filter(p => p.balance > 0.01).sort((a, b) => b.balance - a.balance);
+            const debtors = balances.filter(p => p.balance < -0.01).sort((a, b) => a.balance - b.balance);
+            
+            // 计算转账安排
+            const transactions = [];
+            let i = 0, j = 0;
+            
+            while (i < creditors.length && j < debtors.length) {
+                const creditor = creditors[i];
+                const debtor = debtors[j];
+                
+                const transferAmount = Math.min(creditor.balance, -debtor.balance);
+                
+                if (transferAmount > 0.01) {
+                    transactions.push({
+                        from: debtor.name,
+                        to: creditor.name,
+                        amount: transferAmount
+                    });
+                    
+                    creditor.balance -= transferAmount;
+                    debtor.balance += transferAmount;
+                }
+                
+                if (creditor.balance < 0.01) i++;
+                if (debtor.balance > -0.01) j++;
+            }
+            
+            return {
+                totalAmount,
+                averagePerPerson,
+                balances,
+                transactions,
+                participantCount: participants.length
+            };
+        }
+
+        // 计算所有轮次的最终结算
+        function calculateFinalSettlement() {
+            // 保存当前轮次数据
+            saveCurrentRound();
+            
+            // 收集所有参与者的总余额
+            const finalBalances = {};
+            let totalAmount = 0;
+            let totalRounds = 0;
+            
+            // 初始化所有参与者的余额
+            allParticipants.forEach(name => {
+                finalBalances[name] = 0;
+            });
+            
+            const roundResults = [];
+            const allTransactions = []; // 收集所有轮次的转账记录
+            
+            // 计算每个轮次
+            rounds.forEach(round => {
+                const result = calculateRoundSplit(round);
+                if (result) {
+                    totalAmount += result.totalAmount;
+                    totalRounds++;
+                    roundResults.push({
+                        round,
+                        result
+                    });
+                    
+                    // 累加到最终余额
+                    result.balances.forEach(balance => {
+                        finalBalances[balance.name] += balance.balance;
+                    });
+                    
+                    // 收集所有转账记录
+                    result.transactions.forEach(transaction => {
+                        allTransactions.push({
+                            ...transaction,
+                            roundName: round.name
+                        });
+                    });
+                }
+            });
+            
+            // 计算最终的转账安排（基于最终余额）
+            const participantsWithBalance = Object.entries(finalBalances)
+                .map(([name, balance]) => ({ name, balance }))
+                .filter(p => Math.abs(p.balance) > 0.01);
+            
+            const finalCreditors = participantsWithBalance.filter(p => p.balance > 0.01).sort((a, b) => b.balance - a.balance);
+            const finalDebtors = participantsWithBalance.filter(p => p.balance < -0.01).sort((a, b) => a.balance - b.balance);
+            
+            const finalTransactions = [];
+            let i = 0, j = 0;
+            
+            while (i < finalCreditors.length && j < finalDebtors.length) {
+                const creditor = finalCreditors[i];
+                const debtor = finalDebtors[j];
+                
+                const transferAmount = Math.min(creditor.balance, -debtor.balance);
+                
+                if (transferAmount > 0.01) {
+                    finalTransactions.push({
+                        from: debtor.name,
+                        to: creditor.name,
+                        amount: transferAmount
+                    });
+                    
+                    creditor.balance -= transferAmount;
+                    debtor.balance += transferAmount;
+                }
+                
+                if (creditor.balance < 0.01) i++;
+                if (debtor.balance > -0.01) j++;
+            }
+            
+            // 计算净结算（抵消相互债务）
+            const nettedTransactions = calculateNettedTransactions(allTransactions);
+            
+            return {
+                totalAmount,
+                totalRounds,
+                totalParticipants: allParticipants.size,
+                finalBalances,
+                finalTransactions,
+                nettedTransactions,
+                allTransactions,
+                roundResults
+            };
+        }
+
+        // 净结算算法：抵消相互之间的债务
+        function calculateNettedTransactions(transactions) {
+            // 创建债务矩阵
+            const debtMatrix = {};
+            
+            // 初始化债务矩阵
+            allParticipants.forEach(person1 => {
+                debtMatrix[person1] = {};
+                allParticipants.forEach(person2 => {
+                    if (person1 !== person2) {
+                        debtMatrix[person1][person2] = 0;
+                    }
+                });
+            });
+            
+            // 填充债务矩阵
+            transactions.forEach(transaction => {
+                debtMatrix[transaction.from][transaction.to] += transaction.amount;
+            });
+            
+            // 进行净结算：抵消相互债务
+            const nettedMatrix = {};
+            allParticipants.forEach(person1 => {
+                nettedMatrix[person1] = {};
+                allParticipants.forEach(person2 => {
+                    if (person1 !== person2) {
+                        nettedMatrix[person1][person2] = 0;
+                    }
+                });
+            });
+            
+            // 计算净债务
+            allParticipants.forEach(person1 => {
+                allParticipants.forEach(person2 => {
+                    if (person1 !== person2) {
+                        const debt1to2 = debtMatrix[person1][person2] || 0;
+                        const debt2to1 = debtMatrix[person2][person1] || 0;
+                        
+                        if (debt1to2 > debt2to1) {
+                            nettedMatrix[person1][person2] = debt1to2 - debt2to1;
+                        } else if (debt2to1 > debt1to2) {
+                            nettedMatrix[person2][person1] = debt2to1 - debt1to2;
+                        }
+                    }
+                });
+            });
+            
+            // 转换为交易列表
+            const nettedTransactions = [];
+            allParticipants.forEach(person1 => {
+                allParticipants.forEach(person2 => {
+                    if (person1 !== person2 && nettedMatrix[person1][person2] > 0.01) {
+                        nettedTransactions.push({
+                            from: person1,
+                            to: person2,
+                            amount: nettedMatrix[person1][person2],
+                            originalDebts: {
+                                forward: debtMatrix[person1][person2],
+                                backward: debtMatrix[person2][person1]
+                            }
+                        });
+                    }
+                });
+            });
+            
+            return nettedTransactions;
+        }
+
+        // 生成最终个人账单
+        function generateFinalBills(settlement) {
+            const bills = {};
+            
+            // 初始化账单
+            allParticipants.forEach(name => {
+                bills[name] = {
+                    totalPaid: 0,
+                    totalShould: 0,
+                    finalBalance: settlement.finalBalances[name] || 0,
+                    payments: [],
+                    receipts: [],
+                    roundDetails: []
+                };
+            });
+            
+            // 计算每个人在各轮次的详情
+            settlement.roundResults.forEach(({ round, result }) => {
+                result.balances.forEach(balance => {
+                    bills[balance.name].totalPaid += balance.amount;
+                    bills[balance.name].totalShould += result.averagePerPerson;
+                    bills[balance.name].roundDetails.push({
+                        roundName: round.name,
+                        paid: balance.amount,
+                        should: result.averagePerPerson,
+                        balance: balance.balance
+                    });
+                });
+            });
+            
+            // 添加最终转账记录
+            settlement.finalTransactions.forEach(transaction => {
+                bills[transaction.from].payments.push({
+                    to: transaction.to,
+                    amount: transaction.amount
+                });
+                
+                bills[transaction.to].receipts.push({
+                    from: transaction.from,
+                    amount: transaction.amount
+                });
+            });
+            
+            return bills;
+        }
+
+        // 显示结果
+        function displayResults(settlement) {
+            // 显示总结信息
+            document.getElementById('total-amount').textContent = `¥${settlement.totalAmount.toFixed(2)}`;
+            document.getElementById('total-rounds').textContent = settlement.totalRounds;
+            document.getElementById('total-participants').textContent = settlement.totalParticipants;
+            document.getElementById('netted-transactions').textContent = settlement.nettedTransactions.length;
+            document.getElementById('detailed-transactions').textContent = settlement.allTransactions.length;
+            
+            // 生成和显示各种账单
+            const bills = generateFinalBills(settlement);
+            displayNettedBills(settlement.nettedTransactions);
+            displayDetailedBills(settlement.finalTransactions);
+            displayRoundsDetails(settlement.roundResults);
+            displayIndividualDetails(bills);
+            
+            // 显示结果区域
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 显示净结算账单（抵消后的最终转账）
+        function displayNettedBills(nettedTransactions) {
+            const container = document.getElementById('netted-bills');
+            container.innerHTML = '';
+            
+            if (nettedTransactions.length === 0) {
+                container.innerHTML = '<div class="no-payments" style="text-align: center; padding: 20px; font-size: 1.2em;">🎉 所有人的账务已平衡，无需任何转账！</div>';
+                return;
+            }
+            
+            nettedTransactions.forEach(transaction => {
+                const transactionDiv = document.createElement('div');
+                transactionDiv.className = 'bill-item';
+                
+                // 显示抵消详情
+                const originalInfo = transaction.originalDebts.forward > 0 && transaction.originalDebts.backward > 0 
+                    ? `<div style="font-size: 0.9em; color: #6c757d; margin-top: 8px;">
+                        <strong>抵消详情：</strong><br>
+                        ${transaction.from} → ${transaction.to}: ¥${transaction.originalDebts.forward.toFixed(2)}<br>
+                        ${transaction.to} → ${transaction.from}: ¥${transaction.originalDebts.backward.toFixed(2)}<br>
+                        <strong>净结算：¥${transaction.amount.toFixed(2)}</strong>
+                       </div>`
+                    : '';
+                
+                transactionDiv.innerHTML = `
+                    <div class="bill-header">💰 ${transaction.from} → ${transaction.to}</div>
+                    <div class="payment-item" style="background: #e8f5e8; font-size: 1.1em; font-weight: bold;">
+                        💸 需要转账：¥${transaction.amount.toFixed(2)}
+                    </div>
+                    ${originalInfo}
+                `;
+                
+                container.appendChild(transactionDiv);
+            });
+        }
+
+        // 显示详细结算账单（未抵消前的原始转账）
+        function displayDetailedBills(finalTransactions) {
+            const container = document.getElementById('detailed-bills');
+            container.innerHTML = '';
+            
+            if (finalTransactions.length === 0) {
+                container.innerHTML = '<div class="no-payments" style="text-align: center; padding: 20px;">无需任何转账</div>';
+                return;
+            }
+            
+            finalTransactions.forEach(transaction => {
+                const transactionDiv = document.createElement('div');
+                transactionDiv.className = 'bill-item';
+                
+                transactionDiv.innerHTML = `
+                    <div class="bill-header">💳 ${transaction.from} → ${transaction.to}</div>
+                    <div class="payment-item" style="background: #fff3cd; font-size: 1.1em;">
+                        💸 需要转账：¥${transaction.amount.toFixed(2)}
+                    </div>
+                `;
+                
+                container.appendChild(transactionDiv);
+            });
+        }
+
+        // 显示轮次详情
+        function displayRoundsDetails(roundResults) {
+            const container = document.getElementById('rounds-details');
+            container.innerHTML = '';
+            
+            roundResults.forEach(({ round, result }) => {
+                const roundDiv = document.createElement('div');
+                roundDiv.className = 'round-summary';
+                
+                const transactionsHtml = result.transactions.length > 0 
+                    ? result.transactions.map(t => 
+                        `<div class="payment-item">${t.from} → ${t.to}：¥${t.amount.toFixed(2)}</div>`
+                      ).join('')
+                    : '<div class="no-payments">本轮无需转账</div>';
+                
+                roundDiv.innerHTML = `
+                    <div class="round-title">
+                        🎯 ${round.name}
+                        <span style="font-size: 0.9em; font-weight: normal;">${round.description}</span>
+                    </div>
+                    <div class="round-stats">
+                        <div>💰 总金额：¥${result.totalAmount.toFixed(2)}</div>
+                        <div>👥 参与人数：${result.participantCount}人</div>
+                        <div>💳 人均：¥${result.averagePerPerson.toFixed(2)}</div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <h5>转账安排：</h5>
+                        ${transactionsHtml}
+                    </div>
+                `;
+                
+                container.appendChild(roundDiv);
+            });
+        }
+
+        // 显示个人详细账单
+        function displayIndividualDetails(bills) {
+            const container = document.getElementById('individual-details');
+            container.innerHTML = '';
+            
+            Object.entries(bills).forEach(([name, bill]) => {
+                const billDiv = document.createElement('div');
+                billDiv.className = 'bill-item';
+                
+                const roundDetailsHtml = bill.roundDetails.map(detail => 
+                    `<div style="margin: 5px 0; padding: 8px; background: #f8f9fa; border-radius: 5px;">
+                        <strong>${detail.roundName}</strong>: 
+                        支付¥${detail.paid.toFixed(2)} | 
+                        应付¥${detail.should.toFixed(2)} | 
+                        余额¥${detail.balance.toFixed(2)}
+                    </div>`
+                ).join('');
+                
+                let paymentsHtml = '';
+                if (bill.payments.length > 0) {
+                    paymentsHtml = bill.payments.map(payment => 
+                        `<div class="payment-item">💸 最终需要给 <strong>${payment.to}</strong>：¥${payment.amount.toFixed(2)}</div>`
+                    ).join('');
+                } else {
+                    paymentsHtml = '<div class="no-payments">✅ 最终不需要支付任何人</div>';
+                }
+                
+                let receiptsHtml = '';
+                if (bill.receipts.length > 0) {
+                    receiptsHtml = bill.receipts.map(receipt => 
+                        `<div class="payment-item">💰 最终将收到来自 <strong>${receipt.from}</strong>：¥${receipt.amount.toFixed(2)}</div>`
+                    ).join('');
+                }
+                
+                billDiv.innerHTML = `
+                    <div class="bill-header">👤 ${name}的详细账单</div>
+                    <div style="margin-bottom: 15px;">
+                        <strong>各轮次明细：</strong>
+                        ${roundDetailsHtml}
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <span><strong>总支付：¥${bill.totalPaid.toFixed(2)}</strong></span> | 
+                        <span><strong>应支付：¥${bill.totalShould.toFixed(2)}</strong></span> | 
+                        <span><strong>最终余额：¥${bill.finalBalance.toFixed(2)}</strong></span>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <strong>最终结算：</strong>
+                        ${paymentsHtml}
+                        ${receiptsHtml}
+                    </div>
+                `;
+                
+                container.appendChild(billDiv);
+            });
+        }
+
+        // 切换结果显示标签
+        function showResultsTab(tab) {
+            // 更新标签状态
+            document.querySelectorAll('.results-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            // 显示对应内容
+            document.getElementById('results-summary').classList.toggle('hidden', tab !== 'summary');
+            document.getElementById('results-detailed').classList.toggle('hidden', tab !== 'detailed');
+            document.getElementById('results-rounds').classList.toggle('hidden', tab !== 'rounds');
+            document.getElementById('results-individuals').classList.toggle('hidden', tab !== 'individuals');
+        }
+
+        // 主计算函数
+        function calculateAllRounds() {
+            if (rounds.length === 0) {
+                alert('请至少添加一个轮次！');
+                return;
+            }
+            
+            // 检查是否有有效的轮次
+            const hasValidRounds = rounds.some(round => {
+                return round.participants.length >= 2 && 
+                       round.participants.some(p => (round.payments[p] || 0) > 0);
+            });
+            
+            if (!hasValidRounds) {
+                alert('请确保至少有一个轮次包含两人以上且有支付记录！');
+                return;
+            }
+            
+            try {
+                const settlement = calculateFinalSettlement();
+                displayResults(settlement);
+            } catch (error) {
+                alert('计算过程中出现错误，请检查输入数据！');
+                console.error('计算错误:', error);
+            }
+        }
+
+        // 清空所有数据
+        function clearAll() {
+            if (confirm('确定要清空所有数据重新开始吗？')) {
+                allParticipants.clear();
+                rounds = [];
+                currentRoundIndex = 0;
+                roundCounter = 0;
+                
+                document.getElementById('results').classList.add('hidden');
+                
+                addRound(); // 添加第一个轮次
+            }
+        }
+
+        // 添加回车键支持
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (e.target.id === 'new-participant-name') {
+                    addParticipant();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
